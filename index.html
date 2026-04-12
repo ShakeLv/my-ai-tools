@@ -855,34 +855,17 @@
         </div>
     </div>
 
-    <script>
+    <script src="defaultData.js"></script>
+<script>
         // 初始化数据
                 // 数据持久化处理
-        let categories = {};
-        let currentCategory = null;
-
-        async function initData() {
-            // 优先从localStorage读取
-            const saved = localStorage.getItem('aiTools');
-            if (saved) {
-                categories = JSON.parse(saved);
-            } else {
-                // 从data.json加载
-                try {
-                    const response = await fetch('data.json');
-                    categories = await response.json();
-                    localStorage.setItem('aiTools', JSON.stringify(categories));
-                } catch (e) {
-                    console.error('加载数据失败:', e);
-                    categories = {};
-                }
-            }
-            currentCategory = localStorage.getItem('currentCategory') || Object.keys(categories)[0];
-            renderNav();
-            renderCards();
+        let categories = JSON.parse(localStorage.getItem('aiTools')) || JSON.parse(JSON.stringify(defaultData));
+        if(!localStorage.getItem('aiTools')) {
+            localStorage.setItem('aiTools', JSON.stringify(defaultData));
         }
 
-        initData();
+        // 获取当前分类并保存到localStorage
+        let currentCategory = localStorage.getItem('currentCategory') || Object.keys(categories)[0];
 
         // 初始化页面元素
         const navBtnsContainer = document.getElementById('nav-btns-container');
@@ -1614,6 +1597,9 @@
         });
 
         // 初始渲染
+        renderNav();
+        renderCards();
+
         // 添加导航滚动事件监听
         navScroll.addEventListener('scroll', checkScrollArrows);
         
