@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级AI工具导航站</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 原有样式保持不变 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', '微软雅黑', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 0 5%;
+        }
+
+        .nav-scroll {
+            display: flex;
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+            flex: 1;
+            padding-bottom: 5px; /* 为滚动条留空间 */
+            scroll-behavior: smooth;
+        }
+
+        .nav-scroll::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .nav-btns-container {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: nowrap;
+            padding: 0 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.6rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            background: #f3f4f6;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4b5563;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            white-space: nowrap;
+            flex-shrink: 0;
+            position: relative; /* 为拖拽指示器准备 */
+        }
+
+        /* 新增：拖拽时的样式 */
+        .nav-btn.dragging {
+            background: rgba(59, 130, 246, 0.2);
+            border: 2px dashed #3b82f6;
+            opacity: 0.7;
+        }
+
+        .nav-btn:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .manage-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .manage-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .content {
+            padding: 2rem 5%;
+            animation: fadeIn 0.5s ease;
+            flex: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            min-height: 150px;
+            user-select: none;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card.dragging {
+            opacity: 0.7;
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 2px dashed #3b82f6;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .add-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 150px;
+            font-size: 2.5rem;
+            color: #3b82f6;
+            cursor: pointer;
+            border: 2px dashed #d1d5db;
+            background: rgba(243, 244, 246, 0.5);
+        }
+
+        .add-card:hover {
+            background: rgba(219, 234, 254, 0.5);
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .edit-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(243, 244, 246, 0.8);
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        .edit-btn:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .delete-btn {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #ef4444;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translate(-50%, -55%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .dialog-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            padding: 0.5rem;
+            font-size: 1.2rem;
+            color: #9ca3af;
+        }
+
+        .close-btn:hover {
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f9fafb;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .save-btn {
+            padding: 0.6rem 1.5rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-weight: 500;
+            float: right;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            animation: overlayFadeIn 0.3s ease;
+        }
+
+        @keyframes overlayFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .confirm-dialog {
+            text-align: center;
+        }
+
+        .confirm-btns {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .confirm-btns button {
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .confirm-btns button:first-child {
+            background: #ef4444;
+            color: white;
+            border: none;
+        }
+
+        .confirm-btns button:first-child:hover {
+            background: #dc2626;
+        }
+
+        .confirm-btns button:last-child {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+        }
+
+        .confirm-btns button:last-child:hover {
+            background: #e5e7eb;
+        }
+
+        .category-item, .sort-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            cursor: move;
+            border: 1px solid #e5e7eb;
+        }
+
+        .category-item:hover, .sort-item:hover {
+            background: #f3f4f6;
+        }
+
+        .category-item.dragging, .sort-item.dragging {
+            opacity: 0.5;
+            background: #e5e7eb;
+        }
+
+        .category-item input {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .category-item input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .category-item button {
+            padding: 0.4rem 1rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .category-item button:hover {
+            background: #dc2626;
+        }
+
+        .sort-dialog {
+            max-width: 500px;
+        }
+
+        .sort-item h3 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .manage-btns-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+
+        .manage-btns-container button {
+            flex: 1;
+        }
+
+        .data-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .data-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .data-btn.import {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .data-btn.import:hover {
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* 导航栏滚动箭头 */
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .scroll-arrow:hover {
+            opacity: 1;
+            background: #3b82f6;
+            color: white;
+        }
+
+        .scroll-arrow.left {
+            left: 10px;
+        }
+
+        .scroll-arrow.right {
+            right: 10px;
+        }
+
+        .scroll-arrow.hidden {
+            display: none;
+        }
+
+        /* 底部标志 */
+        .footer-logo {
+            text-align: center;
+            padding: 2rem 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: auto;
+        }
+
+        /* 右键菜单 */
+        .context-menu {
+            position: absolute;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            width: 200px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .context-menu-header {
+            padding: 0.8rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+            color: #3b82f6;
+        }
+
+        .context-menu-item {
+            padding: 0.8rem 1rem;
+            font-size: 14px;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .context-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .context-menu-item:hover {
+            background: #f3f4f6;
+            color: #3b82f6;
+        }
+
+        /* 新增：拖拽指示器 */
+        .nav-btn.drag-over::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+
+        .nav-btn.drag-over-left::after {
+            left: -4px;
+        }
+
+        .nav-btn.drag-over-right::after {
+            right: -4px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .nav-container {
+                width: 100%;
+                order: 1;
+                padding: 0 1rem;
+            }
+            
+            .nav-btns-container {
+                justify-content: flex-start;
+                padding-right: 0;
+            }
+            
+            .content {
+                padding: 1.5rem;
+            }
+            
+            .card-container {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+            
+            .footer-logo {
+                font-size: 2rem;
+            }
+            
+            .scroll-arrow.left {
+                left: 5px;
+            }
+            
+            .scroll-arrow.right {
+                right: 5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dialog {
+                width: 95%;
+                padding: 1.5rem;
+            }
+            
+            .manage-btns-container {
+                flex-direction: column;
+            }
+            
+            .data-btn {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+            
+            .footer-logo {
+                font-size: 1.8rem;
+            }
+
+            .context-menu {
+                width: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <!-- 左侧滚动箭头 -->
+            <div class="scroll-arrow left hidden" id="scroll-left">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            
+            <div class="nav-scroll" id="nav-scroll">
+                <div class="nav-btns-container" id="nav-btns-container">
+                    <!-- 导航按钮动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 右侧滚动箭头 -->
+            <div class="scroll-arrow right hidden" id="scroll-right">
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+        <div class="flex items-center" style="padding-right: 5%;">
+            <button class="data-btn" onclick="exportData()">
+                <i class="fas fa-download mr-1"></i>导出数据
+            </button>
+            <button class="data-btn import" onclick="importData()">
+                <i class="fas fa-upload mr-1"></i>导入数据
+            </button>
+            <button class="manage-btn" onclick="showManageDialog()">
+                <i class="fas fa-cog mr-1"></i>管理分类
+            </button>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="card-container" id="content-container">
+            <!-- 卡片内容动态生成 -->
+        </div>
+        <button class="manage-btn mt-4" onclick="showSortDialog()">
+            <i class="fas fa-sort mr-1"></i>卡片排序
+        </button>
+    </div>
+    
+    <!-- 底部标志 -->
+    <div class="footer-logo">WedAIer</div>
+
+    <!-- 右键菜单 -->
+    <div class="context-menu" id="context-menu">
+        <div class="context-menu-header">
+            <i class="fas fa-folder mr-2"></i>移动到分类
+        </div>
+        <div id="context-menu-items"></div>
+    </div>
+
+    <!-- 编辑对话框 -->
+    <div class="overlay" id="edit-overlay" style="display: none;">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-edit mr-2"></i>编辑工具</h3>
+                <span class="close-btn" onclick="closeDialog('edit')">×</span>
+            </div>
+            <form id="edit-form">
+                <div class="form-group">
+                    <label>网站名称</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                <div class="form-group">
+                    <label>功能描述</label>
+                    <input type="text" id="edit-desc" required>
+                </div>
+                <div class="form-group">
+                    <label>网址</label>
+                    <input type="url" id="edit-url" required>
+                </div>
+                <button type="submit" class="save-btn">
+                    <i class="fas fa-save mr-1"></i>保存
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加对话框 -->
+    <div class="overlay" id="add-overlay" style="display: none;">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-plus-circle mr-2"></i>添加新工具</h3>
+                <span class="close-btn" onclick="closeDialog('add')">×</span>
+            </div>
+            <form id="add-form">
+                <div class="form-group">
+                    <label>网站名称</label>
+                    <input type="text" id="add-name" required>
+                </div>
+                <div class="form-group">
+                    <label>功能描述</label>
+                    <input type="text" id="add-desc" required>
+                </div>
+                <div class="form-group">
+                    <label>网址</label>
+                    <input type="url" id="add-url" required>
+                </div>
+                <button type="submit" class="save-btn">
+                    <i class="fas fa-save mr-1"></i>保存
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理分类对话框 -->
+    <div class="overlay" id="manage-overlay" style="display: none;">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-tags mr-2"></i>管理分类</h3>
+                <span class="close-btn" onclick="closeDialog('manage')">×</span>
+            </div>
+            <div id="category-list" style="max-height: 50vh; overflow-y: auto;">
+                <!-- 分类项动态插入 -->
+            </div>
+            <div class="manage-btns-container">
+                <button class="save-btn" onclick="showAddCategoryDialog()">
+                    <i class="fas fa-plus mr-1"></i>添加分类
+                </button>
+                <button class="save-btn" onclick="saveCategoryChanges()">
+                    <i class="fas fa-save mr-1"></i>保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加分类对话框 -->
+    <div class="overlay" id="add-category-overlay" style="display: none;">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-tag mr-2"></i>添加分类</h3>
+                <span class="close-btn" onclick="closeDialog('add-category')">×</span>
+            </div>
+            <form id="add-category-form">
+                <div class="form-group">
+                    <label>分类名称</label>
+                    <input type="text" id="new-category-name" required>
+                </div>
+                <button type="submit" class="save-btn">
+                    <i class="fas fa-save mr-1"></i>保存
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 卡片排序对话框 -->
+    <div class="overlay" id="sort-overlay" style="display: none;">
+        <div class="dialog sort-dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-sort-alpha-down mr-2"></i>卡片排序</h3>
+                <span class="close-btn" onclick="closeDialog('sort')">×</span>
+            </div>
+            <div id="sort-list" style="max-height: 50vh; overflow-y: auto;">
+                <!-- 排序项动态插入 -->
+            </div>
+            <button class="save-btn" onclick="saveSortChanges()" style="margin-top: 1rem;">
+                <i class="fas fa-save mr-1"></i>保存
+            </button>
+        </div>
+    </div>
+
+    <!-- 确认删除对话框 -->
+    <div class="overlay" id="confirm-overlay" style="display: none;">
+        <div class="dialog confirm-dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-exclamation-triangle mr-2 text-yellow-500"></i>确认删除</h3>
+                <span class="close-btn" onclick="closeDialog('confirm')">×</span>
+            </div>
+            <p>确定要删除这个工具吗？</p>
+            <div class="confirm-btns">
+                <button onclick="confirmDelete()">删除</button>
+                <button onclick="closeDialog('confirm')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入数据对话框 -->
+    <div class="overlay" id="import-overlay" style="display: none;">
+        <div class="dialog">
+            <div class="dialog-header">
+                <h3><i class="fas fa-file-import mr-2"></i>导入数据</h3>
+                <span class="close-btn" onclick="closeDialog('import')">×</span>
+            </div>
+            <div class="form-group">
+                <label>选择数据文件 (JSON格式)</label>
+                <input type="file" id="import-file" accept=".json" style="padding: 0.5rem; border: 1px dashed #d1d5db; border-radius: 8px; width: 100%;">
+            </div>
+            <div class="confirm-btns" style="margin-top: 1.5rem;">
+                <button onclick="handleImport()">导入</button>
+                <button onclick="closeDialog('import')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化数据
+                // 数据持久化处理
+        let categories = {};
+        let currentCategory = null;
+
+        async function initData() {
+            // 优先从localStorage读取
+            const saved = localStorage.getItem('aiTools');
+            if (saved) {
+                categories = JSON.parse(saved);
+            } else {
+                // 从data.json加载
+                try {
+                    const response = await fetch('data.json');
+                    categories = await response.json();
+                    localStorage.setItem('aiTools', JSON.stringify(categories));
+                } catch (e) {
+                    console.error('加载数据失败:', e);
+                    categories = {};
+                }
+            }
+            currentCategory = localStorage.getItem('currentCategory') || Object.keys(categories)[0];
+            renderNav();
+            renderCards();
+        }
+
+        initData();
+
+        // 初始化页面元素
+        const navBtnsContainer = document.getElementById('nav-btns-container');
+        const container = document.getElementById('content-container');
+        const navScroll = document.getElementById('nav-scroll');
+        const scrollLeft = document.getElementById('scroll-left');
+        const scrollRight = document.getElementById('scroll-right');
+        const contextMenu = document.getElementById('context-menu');
+        const contextMenuItems = document.getElementById('context-menu-items');
+        let deleteIndex = null; // 用于存储待删除的卡片索引
+        let contextMenuCardIndex = null; // 用于存储右键点击的卡片索引
+        let dragStartIndex = null; // 用于存储拖拽开始时的卡片索引
+
+        // 渲染导航
+        function renderNav() {
+            navBtnsContainer.innerHTML = Object.keys(categories).map(category => `
+                <button class="nav-btn ${category === currentCategory ? 'active' : ''}" 
+                        data-category="${category}" 
+                        onclick="changeCategory('${category}')">
+                    ${category}
+                </button>
+            `).join('');
+            
+            // 检查是否需要显示滚动箭头
+            checkScrollArrows();
+            
+            // 为导航按钮添加拖拽事件
+            setupCategoryDrag();
+        }
+
+        // 检查是否需要显示滚动箭头
+        function checkScrollArrows() {
+            // 检查左侧滚动箭头
+            if (navScroll.scrollLeft > 0) {
+                scrollLeft.classList.remove('hidden');
+            } else {
+                scrollLeft.classList.add('hidden');
+            }
+            
+            // 检查右侧滚动箭头
+            if (navScroll.scrollWidth > navScroll.clientWidth + navScroll.scrollLeft) {
+                scrollRight.classList.remove('hidden');
+            } else {
+                scrollRight.classList.add('hidden');
+            }
+        }
+
+        // 切换分类
+        function changeCategory(category) {
+            currentCategory = category;
+            localStorage.setItem('currentCategory', currentCategory);
+            renderNav();
+            renderCards();
+        }
+
+        // 渲染卡片
+        function renderCards() {
+            const tools = categories[currentCategory] || [];
+            let html = '';
+            
+            tools.forEach((tool, index) => {
+                html += `
+                    <div class="card" data-index="${index}" 
+                         onclick="openToolUrl('${tool.url}')"
+                         oncontextmenu="showContextMenu(event, ${index})"
+                         draggable="true"
+                         ondragstart="dragStart(event, ${index})"
+                         ondragover="dragOver(event)"
+                         ondrop="dragDrop(event, ${index})"
+                         ondragenter="dragEnter(event)"
+                         ondragleave="dragLeave(event)">
+                        <button class="edit-btn" onclick="showEditDialog(event, ${index})">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteTool(event, ${index})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        <h3>${tool.name}</h3>
+                        <p>${tool.desc}</p>
+                    </div>
+                `;
+            });
+            
+            html += `<div class="card add-card" onclick="showAddDialog()">
+                        <i class="fas fa-plus"></i>
+                    </div>`;
+            container.innerHTML = html;
+        }
+
+        // 打开工具URL
+        function openToolUrl(url) {
+            window.open(url, '_blank');
+        }
+
+        // 显示编辑对话框
+        function showEditDialog(event, index) {
+            event.stopPropagation();
+            const tool = categories[currentCategory][index];
+            document.getElementById('edit-overlay').style.display = 'block';
+            document.getElementById('edit-name').value = tool.name;
+            document.getElementById('edit-desc').value = tool.desc;
+            document.getElementById('edit-url').value = tool.url;
+
+            document.getElementById('edit-form').onsubmit = (e) => {
+                e.preventDefault();
+                categories[currentCategory][index] = {
+                    name: document.getElementById('edit-name').value,
+                    desc: document.getElementById('edit-desc').value,
+                    url: document.getElementById('edit-url').value
+                };
+                saveData();
+                closeDialog('edit');
+                renderCards();
+            }
+        }
+
+        // 显示添加对话框
+        function showAddDialog() {
+            document.getElementById('add-overlay').style.display = 'block';
+            document.getElementById('add-form').reset();
+
+            document.getElementById('add-form').onsubmit = (e) => {
+                e.preventDefault();
+                if (!categories[currentCategory]) {
+                    categories[currentCategory] = [];
+                }
+                categories[currentCategory].push({
+                    name: document.getElementById('add-name').value,
+                    desc: document.getElementById('add-desc').value,
+                    url: document.getElementById('add-url').value
+                });
+                saveData();
+                closeDialog('add');
+                renderCards();
+            }
+        }
+
+        // 删除工具
+        function deleteTool(event, index) {
+            event.stopPropagation();
+            deleteIndex = index;
+            document.getElementById('confirm-overlay').style.display = 'block';
+        }
+
+        // 确认删除
+        function confirmDelete() {
+            if (deleteIndex !== null) {
+                categories[currentCategory].splice(deleteIndex, 1);
+                saveData();
+                closeDialog('confirm');
+                renderCards();
+            }
+            deleteIndex = null;
+        }
+
+        // 显示管理分类对话框
+        function showManageDialog() {
+            const list = document.getElementById('category-list');
+            list.innerHTML = Object.keys(categories).map(category => `
+                <div class="category-item" data-category="${category}">
+                    <input type="text" value="${category}">
+                    <button onclick="removeCategory('${category}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            // 启用拖拽排序
+            setupDragAndDrop(list, 'category-item');
+            document.getElementById('manage-overlay').style.display = 'block';
+        }
+
+        // 移除分类
+        function removeCategory(category) {
+            if (Object.keys(categories).length <= 1) {
+                alert('至少需要保留一个分类！');
+                return;
+            }
+            
+            if (confirm(`确定要删除分类 "${category}" 吗？这将删除该分类下的所有工具。`)) {
+                delete categories[category];
+                
+                // 如果删除的是当前分类，切换到第一个分类
+                if (currentCategory === category) {
+                    currentCategory = Object.keys(categories)[0];
+                    localStorage.setItem('currentCategory', currentCategory);
+                }
+                
+                saveData();
+                renderNav();
+                renderCards();
+                closeDialog('manage');
+            }
+        }
+
+        // 保存分类更改
+        function saveCategoryChanges() {
+            const newCategories = {};
+            const inputs = document.querySelectorAll('#category-list input');
+            
+            // 检查是否有重复的分类名称
+            const names = Array.from(inputs).map(input => input.value);
+            if (new Set(names).size !== names.length) {
+                alert('分类名称不能重复！');
+                return;
+            }
+            
+            // 更新分类数据
+            document.querySelectorAll('.category-item').forEach((item, index) => {
+                const newName = inputs[index].value;
+                const oldName = item.dataset.category;
+                newCategories[newName] = categories[oldName];
+                
+                // 如果修改的是当前分类名称，更新currentCategory
+                if (oldName === currentCategory) {
+                    currentCategory = newName;
+                    localStorage.setItem('currentCategory', currentCategory);
+                }
+            });
+            
+            categories = newCategories;
+            saveData();
+            closeDialog('manage');
+            renderNav();
+            renderCards();
+        }
+
+        // 显示添加分类对话框
+        function showAddCategoryDialog() {
+            document.getElementById('add-category-overlay').style.display = 'block';
+            document.getElementById('add-category-form').reset();
+
+            document.getElementById('add-category-form').onsubmit = (e) => {
+                e.preventDefault();
+                const newName = document.getElementById('new-category-name').value.trim();
+                
+                if (!newName) {
+                    alert('分类名称不能为空！');
+                    return;
+                }
+                
+                if (categories[newName]) {
+                    alert('分类名称已存在！');
+                    return;
+                }
+                
+                categories[newName] = [];
+                saveData();
+                currentCategory = newName;
+                localStorage.setItem('currentCategory', currentCategory);
+                closeDialog('add-category');
+                renderNav();
+                renderCards();
+                closeDialog('manage');
+            }
+        }
+
+        // 显示卡片排序对话框
+        function showSortDialog() {
+            const list = document.getElementById('sort-list');
+            list.innerHTML = categories[currentCategory].map((tool, index) => `
+                <div class="sort-item" data-index="${index}">
+                    <h3>${tool.name}</h3>
+                </div>
+            `).join('');
+
+            // 启用拖拽排序
+            setupDragAndDrop(list, 'sort-item');
+            document.getElementById('sort-overlay').style.display = 'block';
+        }
+
+        // 设置拖拽排序
+        function setupDragAndDrop(container, itemClass) {
+            let draggingItem = null;
+            
+            container.querySelectorAll(`.${itemClass}`).forEach(item => {
+                item.draggable = true;
+                
+                item.addEventListener('dragstart', () => {
+                    draggingItem = item;
+                    item.classList.add('dragging');
+                    setTimeout(() => {
+                        item.style.opacity = '0.5';
+                    }, 0);
+                });
+                
+                item.addEventListener('dragend', () => {
+                    draggingItem = null;
+                    item.classList.remove('dragging');
+                    item.style.opacity = '1';
+                });
+            });
+
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(container, e.clientY, itemClass);
+                if (afterElement) {
+                    container.insertBefore(draggingItem, afterElement);
+                } else {
+                    container.appendChild(draggingItem);
+                }
+            });
+        }
+
+        // 保存卡片排序更改
+        function saveSortChanges() {
+            const newOrder = [];
+            document.querySelectorAll('.sort-item').forEach(item => {
+                const index = item.dataset.index;
+                newOrder.push(categories[currentCategory][index]);
+            });
+            categories[currentCategory] = newOrder;
+            saveData();
+            closeDialog('sort');
+            renderCards();
+        }
+
+        // 获取拖拽后的元素
+        function getDragAfterElement(container, y, itemClass) {
+            const draggableElements = [...container.querySelectorAll(`.${itemClass}:not(.dragging)`)];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // 保存数据到 localStorage
+        function saveData() {
+            localStorage.setItem('aiTools', JSON.stringify(categories));
+            localStorage.setItem('currentCategory', currentCategory);
+        }
+
+        // 关闭对话框
+        function closeDialog(type) {
+            document.getElementById(`${type}-overlay`).style.display = 'none';
+        }
+
+        // 导出数据
+        function exportData() {
+            const data = {
+                version: "1.0",
+                timestamp: new Date().toISOString(),
+                categories: categories,
+                currentCategory: currentCategory
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ai-tools-data-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('数据导出成功！');
+        }
+
+        // 导入数据
+        function importData() {
+            document.getElementById('import-overlay').style.display = 'block';
+            document.getElementById('import-file').value = '';
+        }
+
+        // 处理导入数据
+        function handleImport() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('请选择要导入的文件！');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // 验证数据格式
+                    if (!data.categories || typeof data.categories !== 'object') {
+                        throw new Error('无效的数据格式');
+                    }
+                    
+                    // 检查每个分类和工具
+                    for (const category in data.categories) {
+                        if (!Array.isArray(data.categories[category])) {
+                            throw new Error('无效的数据格式');
+                        }
+                        
+                        for (const item of data.categories[category]) {
+                            if (!item.name || !item.desc || !item.url) {
+                                throw new Error('无效的数据格式');
+                            }
+                        }
+                    }
+                    
+                    // 应用导入的数据
+                    categories = data.categories;
+                    currentCategory = data.currentCategory || Object.keys(categories)[0];
+                    
+                    saveData();
+                    renderNav();
+                    renderCards();
+                    closeDialog('import');
+                    
+                    alert('数据导入成功！');
+                } catch (error) {
+                    console.error(error);
+                    alert('导入失败：文件格式不正确！');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 显示右键菜单
+        function showContextMenu(event, index) {
+            event.preventDefault();
+            contextMenuCardIndex = index;
+            
+            // 更新菜单项
+            contextMenuItems.innerHTML = Object.keys(categories)
+                .filter(cat => cat !== currentCategory)
+                .map(category => `
+                    <div class="context-menu-item" onclick="moveCardToCategory('${category}')">
+                        <i class="fas fa-folder mr-2"></i>${category}
+                    </div>
+                `).join('');
+            
+            // 显示菜单
+            contextMenu.style.display = 'block';
+            contextMenu.style.left = `${event.pageX}px`;
+            contextMenu.style.top = `${event.pageY}px`;
+        }
+
+        // 移动卡片到分类
+        function moveCardToCategory(category) {
+            if (contextMenuCardIndex !== null) {
+                const card = categories[currentCategory][contextMenuCardIndex];
+                
+                // 从当前分类移除
+                categories[currentCategory].splice(contextMenuCardIndex, 1);
+                
+                // 添加到新分类
+                if (!categories[category]) {
+                    categories[category] = [];
+                }
+                categories[category].push(card);
+                
+                saveData();
+                renderCards();
+                
+                // 关闭菜单
+                contextMenu.style.display = 'none';
+            }
+        }
+
+        // 卡片拖拽功能
+        function dragStart(e, index) {
+            dragStartIndex = index;
+            e.dataTransfer.effectAllowed = 'move';
+            e.target.classList.add('dragging');
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function dragDrop(e, index) {
+            e.preventDefault();
+            
+            if (dragStartIndex !== null) {
+                const dragEndIndex = index;
+                if (dragStartIndex !== dragEndIndex) {
+                    // 交换卡片位置
+                    const temp = categories[currentCategory][dragStartIndex];
+                    categories[currentCategory][dragStartIndex] = categories[currentCategory][dragEndIndex];
+                    categories[currentCategory][dragEndIndex] = temp;
+                    
+                    saveData();
+                    renderCards();
+                }
+                
+                e.target.classList.remove('dragging');
+            }
+        }
+
+        function dragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function dragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        // 新增：分类按钮拖拽功能
+        function setupCategoryDrag() {
+            const navBtns = navBtnsContainer.querySelectorAll('.nav-btn');
+            let draggingBtn = null;
+            let dragTimeout = null;
+            
+            navBtns.forEach(btn => {
+                // 长按开始拖拽
+                btn.addEventListener('mousedown', (e) => {
+                    // 防止点击事件触发
+                    e.preventDefault();
+                    
+                    // 设置长按计时器
+                    dragTimeout = setTimeout(() => {
+                        startDrag(btn, e);
+                    }, 500); // 500毫秒长按触发
+                });
+                
+                btn.addEventListener('mouseup', () => {
+                    clearTimeout(dragTimeout);
+                });
+                
+                btn.addEventListener('mouseleave', () => {
+                    clearTimeout(dragTimeout);
+                });
+                
+                // 触摸设备支持
+                btn.addEventListener('touchstart', (e) => {
+                    dragTimeout = setTimeout(() => {
+                        startDrag(btn, e.touches[0]);
+                    }, 500);
+                }, { passive: false });
+                
+                btn.addEventListener('touchend', () => {
+                    clearTimeout(dragTimeout);
+                });
+                
+                btn.addEventListener('touchmove', (e) => {
+                    if (draggingBtn) {
+                        e.preventDefault();
+                        updateDragPosition(e.touches[0]);
+                    }
+                });
+            });
+            
+            // 鼠标移动时更新拖拽位置
+            document.addEventListener('mousemove', (e) => {
+                if (draggingBtn) {
+                    updateDragPosition(e);
+                }
+            });
+            
+            // 结束拖拽
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+            
+            function startDrag(btn, e) {
+                draggingBtn = btn;
+                btn.classList.add('dragging');
+                
+                // 创建拖拽指示器
+                const dragIndicator = document.createElement('div');
+                dragIndicator.id = 'drag-indicator';
+                dragIndicator.style.position = 'fixed';
+                dragIndicator.style.width = '4px';
+                dragIndicator.style.height = '24px';
+                dragIndicator.style.backgroundColor = '#3b82f6';
+                dragIndicator.style.borderRadius = '2px';
+                dragIndicator.style.pointerEvents = 'none';
+                dragIndicator.style.zIndex = '1000';
+                dragIndicator.style.display = 'none';
+                document.body.appendChild(dragIndicator);
+                
+                updateDragPosition(e);
+            }
+            
+            function updateDragPosition(e) {
+                if (!draggingBtn) return;
+                
+                // 显示拖拽按钮
+                draggingBtn.style.position = 'fixed';
+                draggingBtn.style.zIndex = '1000';
+                draggingBtn.style.opacity = '0.9';
+                draggingBtn.style.transform = 'scale(1.05)';
+                draggingBtn.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.2)';
+                draggingBtn.style.left = `${e.clientX - draggingBtn.offsetWidth/2}px`;
+                draggingBtn.style.top = `${e.clientY - draggingBtn.offsetHeight/2}px`;
+                
+                // 隐藏指示器
+                const indicator = document.getElementById('drag-indicator');
+                indicator.style.display = 'none';
+                
+                // 检查与其它按钮的位置关系
+                const navBtns = navBtnsContainer.querySelectorAll('.nav-btn:not(.dragging)');
+                let closestBtn = null;
+                let closestDistance = Infinity;
+                let position = 'right'; // 默认在右侧
+                
+                navBtns.forEach(btn => {
+                    const rect = btn.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    
+                    // 计算距离
+                    const distance = Math.sqrt(
+                        Math.pow(e.clientX - centerX, 2) + 
+                        Math.pow(e.clientY - centerY, 2)
+                    );
+                    
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestBtn = btn;
+                        
+                        // 确定在按钮的左侧还是右侧
+                        position = e.clientX < centerX ? 'left' : 'right';
+                    }
+                });
+                
+                // 显示指示器
+                if (closestBtn) {
+                    const rect = closestBtn.getBoundingClientRect();
+                    const indicator = document.getElementById('drag-indicator');
+                    
+                    if (position === 'left') {
+                        indicator.style.left = `${rect.left - 2}px`;
+                    } else {
+                        indicator.style.left = `${rect.right - 2}px`;
+                    }
+                    
+                    indicator.style.top = `${rect.top + (rect.height - 24)/2}px`;
+                    indicator.style.display = 'block';
+                    
+                    // 为最接近的按钮添加指示样式
+                    closestBtn.classList.add(position === 'left' ? 'drag-over-left' : 'drag-over-right');
+                    
+                    // 移除其他按钮的样式
+                    navBtns.forEach(btn => {
+                        if (btn !== closestBtn) {
+                            btn.classList.remove('drag-over-left', 'drag-over-right');
+                        }
+                    });
+                }
+            }
+            
+            function endDrag() {
+                if (!draggingBtn) return;
+                
+                // 获取目标按钮和位置
+                const navBtns = navBtnsContainer.querySelectorAll('.nav-btn:not(.dragging)');
+                const dragIndicator = document.getElementById('drag-indicator');
+                if (dragIndicator) dragIndicator.remove();
+                
+                // 找到有指示器的按钮
+                let targetBtn = null;
+                let position = null;
+                
+                navBtns.forEach(btn => {
+                    if (btn.classList.contains('drag-over-left')) {
+                        targetBtn = btn;
+                        position = 'left';
+                    } else if (btn.classList.contains('drag-over-right')) {
+                        targetBtn = btn;
+                        position = 'right';
+                    }
+                    
+                    // 清除样式
+                    btn.classList.remove('drag-over-left', 'drag-over-right');
+                });
+                
+                // 更新分类顺序
+                if (targetBtn) {
+                    const draggingCategory = draggingBtn.dataset.category;
+                    const targetCategory = targetBtn.dataset.category;
+                    
+                    // 获取当前分类顺序
+                    const categoryKeys = Object.keys(categories);
+                    
+                    // 找到拖拽分类和目标分类的索引
+                    const draggingIndex = categoryKeys.indexOf(draggingCategory);
+                    const targetIndex = categoryKeys.indexOf(targetCategory);
+                    
+                    if (draggingIndex !== -1 && targetIndex !== -1) {
+                        // 移除拖拽分类
+                        categoryKeys.splice(draggingIndex, 1);
+                        
+                        // 插入到目标位置
+                        let newIndex = position === 'left' ? targetIndex : targetIndex + 1;
+                        if (newIndex > draggingIndex) newIndex--; // 调整插入位置
+                        categoryKeys.splice(newIndex, 0, draggingCategory);
+                        
+                        // 创建新分类对象
+                        const newCategories = {};
+                        categoryKeys.forEach(key => {
+                            newCategories[key] = categories[key];
+                        });
+                        
+                        categories = newCategories;
+                        saveData();
+                        renderNav();
+                    }
+                }
+                
+                // 重置拖拽按钮样式
+                draggingBtn.classList.remove('dragging');
+                draggingBtn.style.position = '';
+                draggingBtn.style.zIndex = '';
+                draggingBtn.style.opacity = '';
+                draggingBtn.style.transform = '';
+                draggingBtn.style.boxShadow = '';
+                draggingBtn.style.left = '';
+                draggingBtn.style.top = '';
+                
+                draggingBtn = null;
+            }
+        }
+
+        // 关闭右键菜单
+        document.addEventListener('click', (e) => {
+            if (contextMenu.style.display === 'block' && !contextMenu.contains(e.target)) {
+                contextMenu.style.display = 'none';
+            }
+        });
+
+        // 初始渲染
+        // 添加导航滚动事件监听
+        navScroll.addEventListener('scroll', checkScrollArrows);
+        
+        // 添加窗口大小变化事件监听
+        window.addEventListener('resize', checkScrollArrows);
+        
+        // 添加滚动箭头点击事件
+        scrollLeft.addEventListener('click', () => {
+            navScroll.scrollBy({ left: -200, behavior: 'smooth' });
+        });
+        
+        scrollRight.addEventListener('click', () => {
+            navScroll.scrollBy({ left: 200, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
