@@ -131,6 +131,11 @@
         "url": "https://bot.n.cn/"
       },
       {
+        "name": "Remio",
+        "desc": "本地优先 AI 记忆与个人知识库，可解析文件、网页、录音、邮件、聊天记录、图片和笔记，并建立本地索引与向量用于快速检索个人上下文",
+        "url": "https://remio.ai"
+      },
+      {
         "name": "豆包",
         "desc": "数据分析，文件分析",
         "url": "https://www.doubao.com/"
